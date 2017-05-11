@@ -1,0 +1,23 @@
+h1. How to build parametrized tests on server with jenkins installed
+
+h2. Location
+
+Tests located here http://maxscale-jenkins.mariadb.com:8090/view/All/job/run-inner-mdbci-parametrized-tests.
+
+h2. Tests execution
+
+To execute test you should choose appropriate branch, test type (unit or integration). Also, optional, you could specify test set - set of tests to be executed. Test set is a string of test names divided with comma. Test name is a name of file name in spec directory without postfix '_spec.rb'.
+Example of test name: 
+<pre><code class="text">
+filename: test1_spec.rb
+test name: test1
+</code></pre>
+<pre><code class="text">
+Example of test set: test1,test2
+</code></pre>
+If test set field is empty - every parametrized test (for current branch), with given test type (unit or integration), will be executed.
+
+h2. Details
+
+Before tests, job will check if original machines exists or state and create or starts them if it need to.
+After tests all machines will be paused, to be restarted later in other job run.

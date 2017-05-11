@@ -1,0 +1,39 @@
+h1. Database related tests
+
+h2. Introduction
+This article describes what databases can be used in development.
+
+h2. In general
+
+On maxscale-jenkins.mariadb.com exists user mdbci_dev which has access to databases with prefix *mdbci_dev_db*.
+
+To run test locally you need to create user.
+<pre><code class="sql">
+CREATE USER 'mdbci_dev';
+GRANT ALL PRIVILEGES ON `mdbci_dev_db%`.* TO 'mdbci_dev'@'%' IDENTIFIED BY 'mdbci_dev';
+GRANT ALL PRIVILEGES ON `mdbci_dev_db%`.* TO 'mdbci_dev'@'localhost' IDENTIFIED BY 'mdbci_dev';
+USE mysql;
+SET PASSWORD FOR 'mdbci_dev'@'%' = PASSWORD('mdbci_dev');
+SET PASSWORD FOR 'mdbci_dev'@'localhost' = PASSWORD('mdbci_dev');
+</code></pre>
+
+And you need to created database *mdbci_dev_db*. Next sql command require you to use mysql as root (or user with rights to create databases)
+<pre><code class="sql">
+CREATE DATABASE mdbci_dev_db
+</code></pre>
+
+To access this databases there is a mysql defaults file in
+<pre><code class="text">
+${MDBCI_DIRECTORY}/scripts/db/defaults_file_dev
+</code></pre>
+Use it like(equality sign is required)
+<pre><code class="text">
+mysql --defaults-file=${MDBCI_DIRECTORY}/scripts/db/defaults_file_dev ...
+</code></pre>
+
+h2. Benchmark parser
+
+Benchmark parser has scripts for recreating and for dropping database named *mdbci_dev_db_benchmark_parser_testing* in
+<pre><code class="text">
+${MDBCI_DIRECTORY}/scripts/db/benchmark_parser
+</code></pre>

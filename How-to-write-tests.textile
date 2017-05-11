@@ -1,0 +1,135 @@
+h1. How to write tests
+
+h2. Catalogs structure
+
+* *spec/*
+** *integration/* - place for individual integration tests 
+** *integration_parametrized_tasks.rb* - file which executes parametrized integration tests
+** *integration_tasks.rb* - file which executes non-parametrized integration tests
+** *test_machine_configurations/* - place for test configurations used by individual tests
+** *unit/* - place for individual unit tests 
+** *unit_parametrized_tasks.rb* - file which executes parametrized unit tests
+** *unit_tasks.rb* - file which executes non-parametrized unit tests
+
+h2. How to name individual test
+
+Proper name should satisfy following pattern:
+
+<pre><code class="text">
+<task_number>_<task_one_line_description>_spec.rb
+</code></pre>
+
+h2. Individual test templates
+
+Unit test
+<pre><code class="ruby">
+require 'rspec'
+require_relative '../spec_helper'
+require_relative '../../core/session'
+require_relative '../../core/out'
+require_relative '../../core/node_product'
+require_relative '../../core/repo_manager'
+require_relative '../../core/exception_handler'
+
+describe 'What is tested' do
+
+  before :all do
+    # Env setup before whole test of this file started
+    # If test is using $Session or $out or other global objects
+    $out = Out.new
+    $session = Session.new
+    # Setup individual fields of global objects
+    $session.isSilent = true
+    $session.mdbciDir = Dir.pwd
+    $exception_handler = ExceptionHandler.new
+    boxesPath = './BOXES'
+    $session.boxes = BoxesManager.new boxesPath
+
+  end
+
+  after :all do
+  # Env clean after whole test of this file is completed
+  end
+
+  before :each do
+    # Env setup before each test started
+  end
+
+  after :each do
+    # Env clean after each test started
+  end
+
+  it 'particular usecase tested' do
+    value.should eq(1)
+  end
+
+  it 'parametrized check' do
+    call_some_method(ENV['<parameter_name>']).should eq(0)
+  end
+end
+
+</code></pre>
+
+Integration test
+<pre><code class="ruby">
+require 'rspec'
+require_relative '../spec_helper'
+
+describe 'test_spec' do
+  before :all do
+    # Env setup before whole test of this file started
+  end
+
+  after :all do
+  # Env clean after whole test of this file is completed
+  end
+
+  executeShellCommandsAndTestExitCode ([
+    {'shell_command'=>'non_parametrized command with args', 'expectation'=>0}, # succes
+    {'shell_command'=>"parametrized command #{ENV["param1"]}", 'expectation'=>1} # failure
+  ])
+end
+</code></pre>
+
+h2. How to use test data 
+
+* place all data needed for test into spec/test_machine_configurations/
+* add task number to begining of each file with test data
+
+h2. How to add tests to *_tasks.rb file for automatic exection
+
+h3. Non-parametrized tests
+
+Add following two lines to approriate places at unit_tasks.rb or integration_tasks.rb. 
+
+<pre><code class="ruby">
+task :task_<individual_test_file_name_without_extention> do |t| RakeTaskManager.new(t).run_<unit or integration> end
+....
+Rake::Task[:task_<individual_test_file_name_without_extention>].execute
+</code></pre>
+
+h3. Parametrized tests
+
+<pre><code class="ruby">
+task :task_<individual_test_file_name_without_extention>, [:param1, :param2, :param4, :param4] do |t, args| RakeTaskManager.new(t).run_<unit or integration>_parametrized(args) end
+....
+Rake::Task[:task_<individual_test_file_name_without_extention>,].execute({ :param1=>val1,  :param2=>val2, :param3=>val3, :param4=>val4, })
+</code></pre>
+
+h2. How to execute non-parametrized tests manually 
+
+<pre><code class="text">
+./scripts/run_unit_tests.sh
+./scripts/run_integration_tests.sh
+</code></pre>
+
+h2. How to execute single parametrized test manualy
+
+<pre><code class="text">
+param1=val1 param2=val2 param3=val3 rspec spec/<unit or integration>/<testfile>.rb
+</code></pre>
+
+h2. Links
+
+* http://rspec.info/
+* http://betterspecs.org/ru

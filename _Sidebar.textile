@@ -1,0 +1,12 @@
+h2. MDBCI
+
+* Testing
+** [[How to write tests]]
+** General
+*** [[How to create unit test]]
+*** [[How to create integration test]]
+*** [[Database related tests]]
+** Paramertized
+*** [[Parametrized tests workflow]]
+*** [[How to build parametrized tests on server with jenkins installed]]
+*** [[How to build parametrized tests locally]]

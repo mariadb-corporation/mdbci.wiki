@@ -1,0 +1,70 @@
+h1. How to create unit test
+
+h2. Introduction
+
+Here you find information how to create unit test, where to store unit test
+
+h2. Where
+
+Unit tests are kept in MDBCI_DIRECTORY/spec/unit folder. 
+
+h2. How to name tests
+
+Create ruby file like this: CUSTOM_TEST_NAME_spec.rb in unit tests folder
+
+h2. Example of test
+
+Unit test example: https://github.com/OSLL/mdbci/blob/integration/spec/unit/6640_sudo_exit_code_spec.rb
+In that test we used some preparation:
+<pre><code class="ruby">
+before :all do
+  $out = Out.new
+  $session = Session.new
+  $session.mdbciDir = Dir.pwd
+  $exception_handler = ExceptionHandler.new
+  boxesPath = './BOXES'
+  $session.boxes = BoxesManager.new boxesPath
+  reposPath = './repo.d'
+  $session.repos = RepoManager.new reposPath
+end
+</code></pre>
+This, often, is enough to call some function of Session class.
+
+h2. Add tests to test set
+
+If test non parametrized add next line to file MDBCI_DIRECTORY/spec/unit_tasks.rb like:
+<pre><code class="ruby">
+namespace :run_unit do
+  ...
+  task :task_CUSTOM_TEST_NAME do |t| RakeTaskManager.new(t).run_unit(PROVIDER_ARGUMENT) end
+  ...
+end
+</code></pre>
+
+If test parametrized add next line to file MDBCI_DIRECTORY/spec/unit_parametrized_tasks.rb:
+<pre><code class="ruby">
+namespace :run_unit_parametrized do
+  ...
+  task :task_CUSTOM_TEST_NAME do |t| RakeTaskManager.new(t).run_unit_parametrized(PROVIDER_ARGUMENT) end
+  ...
+end
+</code></pre>
+
+CUSTOM_TEST_NAME is a name of file with test from unit tests directory but without postfix '_spec.rb'
+Example of CUSTOM_TEST_NAME:
+<pre><code class="text">
+test file: UNIT_TESTS_DIRECTORY/test1_spec.rb
+CUSTOM_TEST_NAME: test1
+</code></pre>
+
+PROVIDER_ARGUMENT is a ruby array filled with no more that 3 different provider names:
+* DOCKER
+* LIBVIRT
+* PPC
+
+Example of PROVIDER_ARGUMENT:
+<pre><code class="ruby">
+[DOCKER, LIBVIRT]
+</code></pre>
+
+Depending on PROVIDER_ARGUMENT, for each provider would be created clone

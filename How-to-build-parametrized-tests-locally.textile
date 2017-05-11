@@ -1,0 +1,36 @@
+h1. How to build parametrized tests locally
+
+h2. General(important)
+
+Locally means not on server where exists jenkins job: http://maxscale-jenkins.mariadb.com:8090/view/All/job/run-inner-mdbci-parametrized-tests. Because creating libvirt configurations can crash because of existing similar domain names (libvirt machines), that were created by the job.
+
+h2. Preconfigure original machines
+
+<pre><code class="text">
+ruby scripts/parametrized_testing/parametrized_testing_environment_setup.rb --start
+</code></pre>
+
+h2. Run tests
+
+Next command must be executed in mdbci folder
+Unit:
+<pre><code class="text">
+./scripts/run_unit_parametrized_tests.sh -t TEST_SET
+</code></pre>
+Integration:
+<pre><code class="text">
+./scripts/run_integration_parametrized_tests.sh -t TEST_SET
+</code></pre>
+TEST_SET - is a array of test names devided with comma.
+Example of test name: 
+<pre><code class="text">
+filename: test1_spec.rb
+test name: test1
+</code></pre>
+<pre><code class="text">
+Example of test set: test1,test2
+</code></pre>
+
+h2. Clean up
+
+ruby scripts/parametrized_testing/parametrized_testing_environment_setup.rb --remove
